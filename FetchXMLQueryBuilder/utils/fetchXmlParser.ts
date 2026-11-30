@@ -60,7 +60,9 @@ export class FetchXMLParser {
 
       // Parse <attribute> tags in this entity block (if any) to populate attributes list on root group
       const attributesList: string[] = [];
-      const attrPattern = /<attribute[^>]*name=["']([^"']+)["'][^>]*\/?>/gi;
+      // don't match other tags starting with "attribute"; \s: match the `name` attr itself, not one that merely ends in "name"
+      const attrPattern = /<attribute\b[^>]*\sname=["']([^"']+)["'][^>]*\/?>/gi;
+
       let attrMatch;
       while ((attrMatch = attrPattern.exec(entityInnerWithoutLinks)) !== null) {
         attributesList.push(attrMatch[1]);
@@ -72,11 +74,13 @@ export class FetchXMLParser {
       // If no filters found, check for direct conditions (rare but possible)
       if (!filters || filters.length === 0) {
         const directConditions = parseConditions(entityInner);
-        if (directConditions.length > 0) {
-          return { id: 'root', operator: 'and', conditions: directConditions, groups: [], attributes: attributesList.length > 0 ? attributesList : undefined };
+          if (directConditions.length > 0) {
+            return { id: 'root', operator: 'and', conditions: directConditions, groups: [], attributes: attributesList.length > 0 ? attributesList : undefined };
         }
-        return emptyRoot();
+        // No conditions: still keep any selected columns so they aren't lost on reload
+        return attributesList.length > 0 ? { ...emptyRoot(), attributes: attributesList } : emptyRoot();
       }
+
 
       // If single top-level filter, return it as root
       if (filters.length === 1) {
