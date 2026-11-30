@@ -241,8 +241,22 @@ export const FetchXMLQueryBuilder: React.FC<FetchXMLQueryBuilderProps> = ({
             return FetchXMLGenerator.generateFetchXMLWithLinks(entityName, queryGroup, linkEntities, cols, sort);
         }
         return FetchXMLGenerator.generateFetchXML(entityName, queryGroup, cols, sort);
-    }, [queryGroup, entityName, selectedColumns, linkEntities, orderBy]);
     
+
+    }, [queryGroup, entityName, selectedColumns, linkEntities, orderBy]);
+
+    /**
+     * The query group reported to the parent, with `attributes` kept in sync with
+     * the column picker. The parent stores this group and may pass it back as
+     * `initialGroup` on a later render, which re-seeds `selectedColumns` from
+     * `attributes` — so it must reflect the current selection, not the one parsed
+     * from the originally loaded FetchXML.
+     */
+    const getQueryGroupForOutput = React.useCallback((): QueryGroup => ({
+        ...queryGroup,
+        attributes: selectedColumns.length > 0 ? selectedColumns : undefined
+    }), [queryGroup, selectedColumns]);
+
     // Update FetchXML whenever query changes
     React.useEffect(() => {
         if (!metadata || metadata.attributes.length === 0) return;
@@ -250,12 +264,12 @@ export const FetchXMLQueryBuilder: React.FC<FetchXMLQueryBuilderProps> = ({
             const xml = buildFetchXML();
             setFetchXML(xml);
             if (userModifiedQuery) {
-                onQueryChange(xml, queryGroup);
+                onQueryChange(xml, getQueryGroupForOutput());
             }
         } catch (err) {
             console.error('Error generating FetchXML:', err);
         }
-    }, [buildFetchXML, metadata, onQueryChange, userModifiedQuery, queryGroup]);
+    }, [buildFetchXML, getQueryGroupForOutput, metadata, onQueryChange, userModifiedQuery]);
     
     // Reset query when entity changes (only if no initialGroup)
     React.useEffect(() => {
@@ -453,7 +467,7 @@ export const FetchXMLQueryBuilder: React.FC<FetchXMLQueryBuilderProps> = ({
             setIsSaving(true);
             
             // First update the internal state
-            onQueryChange(fetchXML, queryGroup);
+            onQueryChange(fetchXML, getQueryGroupForOutput());
             
             // Then save directly to the field (this persists to database)
             await onSaveToField();
