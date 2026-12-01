@@ -60,9 +60,8 @@ export class FetchXMLParser {
 
       // Parse <attribute> tags in this entity block (if any) to populate attributes list on root group
       const attributesList: string[] = [];
-      // \b: don't match other tags starting with "attribute"; \s: match the `name` attr itself, ...
+      // \b: don't match other tags starting with "attribute"; \s: match the `name` attr itself, not one that merely ends in "name"
       const attrPattern = /<attribute\b[^>]*\sname=["']([^"']+)["'][^>]*\/?>/gi;
-
       let attrMatch;
       while ((attrMatch = attrPattern.exec(entityInnerWithoutLinks)) !== null) {
         attributesList.push(attrMatch[1]);
