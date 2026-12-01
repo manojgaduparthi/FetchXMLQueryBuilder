@@ -240,7 +240,7 @@ export const FetchXMLQueryBuilder: React.FC<FetchXMLQueryBuilderProps> = ({
         if (linkEntities.length > 0) {
             return FetchXMLGenerator.generateFetchXMLWithLinks(entityName, queryGroup, linkEntities, cols, sort);
         }
-        return FetchXMLGenerator.generateFetchXML(entityName, queryGroup, cols, sort);  
+        return FetchXMLGenerator.generateFetchXML(entityName, queryGroup, cols, sort);
     }, [queryGroup, entityName, selectedColumns, linkEntities, orderBy]);
 
     /**
